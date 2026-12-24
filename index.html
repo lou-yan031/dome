@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>55號手搖飲｜一人地獄生存模擬器</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="boba-shell">
+    <!-- Start Screen + Ending Encyclopedia -->
+    <section class="start-screen boba-panel" id="startScreen">
+      <div class="start-top">
+        <span class="shop-badge">🧋 台灣手搖飲店生存模擬器 · CHAOS BOBA SIM</span>
+        <div class="top-tools">
+          <button class="boba-btn btn-sm" id="btnStartVoice">🗣️ 語音吐槽開</button>
+          <button class="boba-btn btn-sm" id="btnStartMute">🔊 音效開</button>
+        </div>
+      </div>
+
+      <div class="start-hero">
+        <div class="hero-copy">
+          <h1 class="game-title">55號手搖飲：一人地獄生存模擬器</h1>
+          <p class="hero-story">
+            週五下班尖峰 17:00，店外排起望不到盡頭的排隊人龍！
+            但你身邊唯一的兼職同事「<strong>阿豪</strong>」正靠在冰箱前滑手機挖鼻孔，還叫你順便幫他做一杯珍奶！
+            你必須獨自完成「拿杯 → 加料 → 冰塊甜度 → 倒茶 → 狂搖雪克 → 封膜出餐」，
+            在 <strong>理智值歸零</strong> 或 <strong>被奧客客訴到開除</strong> 前撐完整場班表！
+          </p>
+
+          <div class="tips-grid">
+            <div class="tip-box">
+              <strong>🧋 台灣手搖魂</strong>
+              <span>珍珠/椰果/布丁配料、全/半/微/無糖與正常/少/微/去冰，錯一項奧客就暴怒！</span>
+            </div>
+            <div class="tip-box">
+              <strong>🎯 治癒雷同事阿豪</strong>
+              <span>對阿豪吼叫 (<strong>F</strong>) 或直接把冰塊／做壞的飲料砸他臉上 (<strong>R</strong>)，讓他清醒打工 15 秒！</span>
+            </div>
+            <div class="tip-box">
+              <strong>🧠 理智與客訴</strong>
+              <span>阿豪講幹話或奧客催單會扣理智；理智歸零當場離職，客訴 5 次直接變一星傳奇！</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="endings-preview-card">
+          <div class="endings-head">
+            <strong>🏆 結局收集圖鑑</strong>
+            <span id="endingCountBadge">0 / 8</span>
+          </div>
+          <div class="endings-mini-list" id="startEndingsList"></div>
+        </div>
+      </div>
+
+      <div class="start-actions">
+        <button class="boba-btn btn-primary btn-hero" id="btnStartNormal">▶ 普通班表（15 位客人挑戰）</button>
+        <button class="boba-btn btn-danger btn-hero" id="btnStartHell">🔥 55號地獄班表（25 位客潮＋更多奧客！）</button>
+      </div>
+    </section>
+
+    <!-- Active Shop UI -->
+    <div class="shop-shell hidden" id="shopShell">
+      <!-- Top HUD -->
+      <header class="hud-bar boba-panel">
+        <div class="hud-brand">
+          <span class="brand-cup">🧋</span>
+          <div>
+            <div class="hud-name">55號手搖飲</div>
+            <div class="hud-sub" id="hudModeName">地獄生存班表</div>
+          </div>
+        </div>
+
+        <div class="hud-metrics">
+          <div class="m-pill">
+            <span>👥 剩餘排隊</span>
+            <strong id="hudQueue">25 人</strong>
+          </div>
+          <div class="m-pill">
+            <span>🧠 理智值</span>
+            <strong id="hudSanity">100%</strong>
+          </div>
+          <div class="m-pill">
+            <span>💢 客訴數</span>
+            <strong id="hudComplaints">0 / 5</strong>
+          </div>
+          <div class="m-pill">
+            <span>💰 營業額</span>
+            <strong id="hudCash">$0</strong>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <button class="boba-btn btn-sm" id="btnVoice">🗣️ 語音開</button>
+          <button class="boba-btn btn-sm" id="btnMute">🔊 音效開</button>
+          <button class="boba-btn btn-sm" id="btnHome">🏠 回首頁</button>
+        </div>
+      </header>
+
+      <!-- Live Chatter Ticker -->
+      <div class="chatter-bar boba-panel" id="chatterBar">
+        💬 阿豪：「欸外面好多人喔，加油捏～對了我要一杯多多綠微糖去冰。」
+      </div>
+
+      <!-- Mobile Tab Bar -->
+      <nav class="mobile-tabs" id="mobileTabs" aria-label="手機版分頁切換">
+        <button class="boba-btn mob-tab active" data-tab="counter">👥 櫃檯與阿豪 <span class="dot hidden" id="dotCounter">!</span></button>
+        <button class="boba-btn mob-tab" data-tab="station">🧋 搖茶工作台</button>
+      </nav>
+
+      <!-- Main Two-Column Stage -->
+      <main class="shop-grid" id="shopGrid" data-tab="counter">
+        <!-- Left: Scene Canvas (Customers + Slacking Ah-Hao) + Order Queue -->
+        <section class="left-pane">
+          <div class="boba-panel scene-panel">
+            <div class="pane-head">
+              <h2>🏪 櫃檯實況 ＆ 同事「阿豪」</h2>
+              <span class="status-pill" id="ahHaoStatePill">📱 阿豪狀態：偷懶滑手機</span>
+            </div>
+            <canvas id="shopCanvas" width="520" height="225" aria-label="手搖飲櫃檯與同事阿豪動態畫面"></canvas>
+            <div class="ahhao-actions">
+              <button class="boba-btn btn-sm btn-gold" id="btnYellAhHao" title="快捷鍵 F">📣 吼他工作 (F)</button>
+              <button class="boba-btn btn-sm btn-danger" id="btnThrowIce" title="快捷鍵 R">🧊 拿冰塊砸他 (R)</button>
+              <button class="boba-btn btn-sm btn-purple" id="btnGiveDrinkAhHao">🧋 把手中飲料請他喝</button>
+            </div>
+          </div>
+
+          <div class="boba-panel queue-panel">
+            <div class="pane-head">
+              <h2>🧾 現場點餐單（點擊選擇要出餐的客人）</h2>
+              <span class="status-pill" id="doneCountPill">已出杯：0</span>
+            </div>
+            <div class="orders-list" id="ordersList"></div>
+          </div>
+        </section>
+
+        <!-- Right: Drink Making Station -->
+        <section class="right-pane boba-panel station-panel">
+          <div class="pane-head">
+            <h2>🧋 手搖飲製作台</h2>
+            <div style="display:flex;gap:6px;">
+              <button class="boba-btn btn-sm btn-danger" id="btnThrowCupAhHao" title="拿這杯砸阿豪 (R)">🎯 砸向阿豪</button>
+              <button class="boba-btn btn-sm" id="btnDumpCup">🗑️ 倒掉重做</button>
+            </div>
+          </div>
+
+          <div class="cup-stage">
+            <canvas id="cupCanvas" width="220" height="195" aria-label="目前製作中的手搖飲杯即時畫面"></canvas>
+            <div class="cup-summary" id="cupSummary">
+              <!-- Live step status -->
+            </div>
+          </div>
+
+          <!-- 6-Step Drink Builder -->
+          <div class="builder-steps">
+            <div class="b-row">
+              <span class="b-label">1. 杯子</span>
+              <div class="b-opts">
+                <button class="boba-btn btn-sm btn-primary" id="btnTakeCup">🥤 拿取空杯</button>
+              </div>
+            </div>
+
+            <div class="b-row">
+              <span class="b-label">2. 加料</span>
+              <div class="b-opts" id="optsTopping"></div>
+            </div>
+
+            <div class="b-row">
+              <span class="b-label">3. 冰塊</span>
+              <div class="b-opts" id="optsIce"></div>
+            </div>
+
+            <div class="b-row">
+              <span class="b-label">4. 甜度</span>
+              <div class="b-opts" id="optsSugar"></div>
+            </div>
+
+            <div class="b-row">
+              <span class="b-label">5. 茶湯</span>
+              <div class="b-opts" id="optsTea"></div>
+            </div>
+
+            <div class="b-row shake-row">
+              <span class="b-label">6. 雪克＆封膜</span>
+              <div class="shake-controls">
+                <div class="shake-meter">
+                  <div class="shake-fill" id="shakeBar"></div>
+                </div>
+                <div class="shake-btns">
+                  <button class="boba-btn btn-sm btn-gold" id="btnShake">🫨 狂搖雪克 (Space)</button>
+                  <button class="boba-btn btn-sm btn-blue" id="btnSeal">⭕ 封膜！</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button class="boba-btn btn-primary btn-serve-drink" id="btnServeDrink">🔔 叫號出餐給選中客人！</button>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Ending / Result Modal -->
+  <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-window boba-panel" id="modalWindow"></div>
+  </div>
+
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/game.js"></script>
+</body>
+</html>
